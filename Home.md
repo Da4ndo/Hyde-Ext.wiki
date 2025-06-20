@@ -81,4 +81,4 @@ Need help? Check out:
 
 ---
 
-*Last Updated: 2025.06.20* 
+*Last Updated: $(date '+%Y-%m-%d')* 
