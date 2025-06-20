@@ -1,6 +1,6 @@
 # Contributing to HyDE-Ext
 
-Thank you for your interest in contributing to HyDE-Ext! This guide will help you get started with contributing code, components, documentation, and more.
+Thank you for your interest in contributing to HyDE-Ext! This guide will help you get started with contributing code, documentation, and more.
 
 ## 🎯 Ways to Contribute
 
@@ -19,15 +19,10 @@ Thank you for your interest in contributing to HyDE-Ext! This guide will help yo
 - Improve performance and security
 - Add tests and documentation
 
-### 📦 Component Development
-- Create new components for the community
-- Improve existing component definitions
-- Share useful configurations and scripts
-
 ### 📚 Documentation
 - Improve existing documentation
 - Write tutorials and guides
-- Translate content to other languages
+- Fix inconsistencies and outdated information
 
 ### 🧪 Testing
 - Test new releases and features
@@ -76,15 +71,6 @@ Before contributing, ensure you have:
    
    # Run linter
    cargo clippy
-   ```
-
-4. **Set Up Pre-commit Hooks**
-   ```bash
-   # Install pre-commit
-   pip install pre-commit
-   
-   # Install hooks
-   pre-commit install
    ```
 
 ## 📝 Development Workflow
@@ -234,8 +220,12 @@ mod tests {
     #[test]
     fn test_component_validation() {
         let component = Component {
-            name: "test".to_string(),
-            version: "1.0.0".to_string(),
+            id: "test".to_string(),
+            name: "Test Component".to_string(),
+            description: "Test description".to_string(),
+            component_type: ComponentType::Config,
+            enabled: true,
+            default: false,
             // ... other fields
         };
         
@@ -245,7 +235,7 @@ mod tests {
     #[test]
     fn test_invalid_component() {
         let component = Component {
-            name: "".to_string(), // Invalid empty name
+            id: "".to_string(), // Invalid empty ID
             // ... other fields
         };
         
@@ -254,61 +244,45 @@ mod tests {
 }
 ```
 
-## 📦 Component Contributions
+## 📦 Component Development
 
-### Creating Components
+For details on creating components, see [Creating Components](Creating-Components).
 
-1. **Design Component**
-   - Define clear purpose and scope
-   - Identify target files and dependencies
-   - Plan installation steps
+### Component Testing
 
-2. **Create Component Definition**
-   ```json
-   {
-     "name": "my-component",
-     "description": "Brief description of functionality",
-     "version": "1.0.0",
-     "component_type": "Config",
-     "author": "Your Name <your.email@example.com>",
-     "actions": [
-       {
-         "type": "copy",
-         "source": "assets/config.conf",
-         "destination": "~/.config/app/config.conf"
-       }
-     ]
-   }
-   ```
+Test components by referencing them directly:
 
-3. **Test Component**
-   ```bash
-   # Place in local components directory
-   mkdir -p local-components
-   cp my-component.json local-components/
-   
-   # Test installation
-   hyde-ext install --debug
-   ```
+```bash
+# Create test component directory
+mkdir test-components
+cp my-component.json test-components/
 
-4. **Submit for Review**
-   - Create pull request with component
-   - Include documentation and tests
-   - Follow security guidelines
+# Add to assets.meta for testing:
+# "./test-components/my-component.json"
+
+# Test installation
+hyde-ext install --debug
+```
 
 ### Component Guidelines
 
 - **Security**: Only safe operations, no dangerous commands
-- **Idempotency**: Can be run multiple times safely
-- **Documentation**: Clear description and usage instructions
+- **Simplicity**: Minimal and focused functionality
+- **Documentation**: Clear description and purpose
 - **Testing**: Verify on clean systems
-- **Dependencies**: Minimal and well-documented
+- **Variables**: Use system variables for paths
 
 ## 📚 Documentation Contributions
 
-### Wiki Pages
+### Wiki Standards
 
-Improve existing pages or create new ones:
+- **Clear Language**: Write for various skill levels
+- **Code Examples**: Include practical, working examples
+- **Accuracy**: Match actual codebase functionality
+- **Navigation**: Link between related pages
+- **Updates**: Keep content current with latest features
+
+### Documentation Structure
 
 ```markdown
 # Page Title
@@ -317,7 +291,7 @@ Brief introduction to the topic.
 
 ## Section Headers
 
-Use descriptive section headers with emoji icons.
+Use descriptive section headers.
 
 ### Code Examples
 
@@ -335,14 +309,6 @@ Include navigation links at the bottom:
 **Next**: [Next Page](Next-Page) - Brief description  
 **Previous**: [Previous Page](Previous-Page) - Brief description
 ```
-
-### Documentation Standards
-
-- **Clear Language**: Write for various skill levels
-- **Code Examples**: Include practical, working examples
-- **Screenshots**: Add visual aids when helpful
-- **Navigation**: Link between related pages
-- **Updates**: Keep content current with latest features
 
 ## 🧪 Testing Contributions
 
@@ -452,7 +418,6 @@ We use [Semantic Versioning](https://semver.org/):
 3. **Create Release**: Tag and create GitHub release
 4. **Build Binaries**: Generate release binaries
 5. **Update AUR**: Update AUR package definition
-6. **Announce**: Post release announcement
 
 ## 🤝 Community Guidelines
 
@@ -468,7 +433,6 @@ We use [Semantic Versioning](https://semver.org/):
 - **GitHub Issues**: Bug reports and feature requests
 - **GitHub Discussions**: Questions and general discussion
 - **Pull Requests**: Code review and collaboration
-- **Reddit**: Community discussions (r/HyprlandDE)
 
 ### Recognition
 
@@ -484,11 +448,6 @@ Contributors are recognized through:
 - Check existing issues and documentation
 - Ask in community forums
 
-### Mentorship
-- New contributors can request mentorship
-- Experienced contributors provide guidance
-- Pair programming sessions available
-
 ### Resources
 - [Rust Book](https://doc.rust-lang.org/book/) - Learn Rust
 - [Cargo Book](https://doc.rust-lang.org/cargo/) - Rust package manager
@@ -501,4 +460,6 @@ Every contribution, no matter how small, helps make HyDE-Ext better for everyone
 ---
 
 **Related**: [Creating Components](Creating-Components) - Component development guide  
-**See Also**: [Technical Documentation](Technical-Documentation) - Architecture overview 
+**See Also**: [Technical Documentation](Technical-Documentation) - Architecture overview
+
+*Last Updated: 2025-06-20*

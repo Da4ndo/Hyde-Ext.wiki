@@ -8,33 +8,20 @@ Welcome to the **HyDE-Ext** documentation! This wiki provides comprehensive info
 ## 🚀 Quick Start
 
 - **New Users**: Start with the [Getting Started Guide](Getting-Started)
-- **Installation**: Follow the [Installation Guide](Installation-Guide)
-- **Component Usage**: Learn about [Using Components](Using-Components)
+- **Component Usage**: Learn about [Available Components](Available-Components)
 
 ## 📖 Documentation Sections
 
 ### For Users
 - [🏠 Getting Started](Getting-Started) - Your first steps with HyDE-Ext
-- [📦 Installation Guide](Installation-Guide) - How to install HyDE-Ext
-- [🔧 Using Components](Using-Components) - How to install and manage components
 - [🎨 Available Components](Available-Components) - Complete list of available components
-- [🔄 Backup & Restore](Backup-and-Restore) - Managing your configurations
-- [🛠️ Configuration Options](Configuration-Options) - Customizing HyDE-Ext behavior
 - [❓ FAQ & Troubleshooting](FAQ-and-Troubleshooting) - Common questions and solutions
 
 ### For Developers
 - [🏗️ Component System Overview](Component-System-Overview) - Understanding the component architecture
 - [📝 Creating Components](Creating-Components) - How to build your own components
-- [🔒 Security Guidelines](Security-Guidelines) - Security best practices
-- [🌐 Repository Structure](Repository-Structure) - Understanding the codebase
-- [🔄 API Reference](API-Reference) - Technical documentation
-- [🧪 Testing & Development](Testing-and-Development) - Development workflow
+- [🌐 Technical Documentation](Technical-Documentation) - Technical documentation
 - [📤 Contributing](Contributing) - How to contribute to HyDE-Ext
-
-### Advanced Topics
-- [🏢 Custom Repositories](Custom-Repositories) - Setting up private component repositories
-- [🔐 Advanced Security](Advanced-Security) - Deep dive into security features
-- [⚡ Performance Optimization](Performance-Optimization) - Optimizing HyDE-Ext for your setup
 
 ## 🎯 What is HyDE-Ext?
 
@@ -81,4 +68,4 @@ Need help? Check out:
 
 ---
 
-*Last Updated: $(date '+%Y-%m-%d')* 
+*Last Updated: 2025-06-20* 

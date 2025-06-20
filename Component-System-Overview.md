@@ -1,10 +1,10 @@
 # Component System Overview
 
-The HyDE-Ext component system is the heart of the application, providing a flexible and secure way to manage HyDE environment configurations and extensions.
+The HyDE-Ext component system provides a secure and flexible way to manage HyDE environment configurations and extensions.
 
 ## 🏗️ Architecture Overview
 
-The component system follows a modular design with clear separation of concerns:
+The component system follows a simple and secure design:
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -12,9 +12,9 @@ The component system follows a modular design with clear separation of concerns:
 ├─────────────────────────────────────────────────┤
 │  Component Loader  │  Security Manager  │  UI   │
 ├─────────────────────────────────────────────────┤
-│            Component Repository Layer           │
+│            Component Sources                     │
 ├─────────────────────────────────────────────────┤
-│  GitHub Repo  │  Local Files  │  Custom URLs    │
+│  GitHub Repo  │  Local Files  │  Direct URLs    │
 └─────────────────────────────────────────────────┘
 ```
 
@@ -26,55 +26,45 @@ Every component is defined by a JSON configuration file with the following struc
 
 ```json
 {
-  "name": "component-name",
+  "id": "component-id",
+  "name": "Human Readable Name",
   "description": "What this component does",
-  "version": "1.0.0",
-  "component_type": "Config|Package|Script|Tool|Wallpaper|Image",
-  "trusted": true,
+  "component_type": "config|package|script|tool|wallpaper|image",
+  "enabled": true,
   "default": false,
-  "dependencies": ["dependency1", "dependency2"],
-  "actions": [
-    {
-      "type": "copy|command|download",
-      "source": "source/path",
-      "destination": "dest/path",
-      "command": "shell command to execute"
-    }
-  ]
+  "target_path": "optional/target/path",
+  "create_dirs": false,
+  "executable": false,
+  "options": {}
 }
 ```
 
 ### Component Types
 
-| Type | Icon | Purpose | Examples |
-|------|------|---------|----------|
-| `Config` | ⚙️ | Configuration files | Hyprland configs, waybar themes |
-| `Package` | 📦 | System packages | AUR packages, dependencies |
-| `Script` | 📜 | Executable scripts | Setup automation, utilities |
-| `Tool` | 🛠️ | Development tools | CLI tools, development utilities |
-| `Wallpaper` | 🎨 | Desktop wallpapers | Image collections, themes |
-| `Image` | 🖼️ | Images and icons | Avatars, icons, graphics |
+| Type | Purpose | Examples |
+|------|---------|----------|
+| `config` | Configuration files | Hyprland configs, shell settings |
+| `package` | System packages | AUR packages, dependencies |
+| `script` | Executable scripts | Setup automation, utilities |
+| `tool` | Development tools | CLI tools, runtimes |
+| `wallpaper` | Desktop wallpapers | Image collections, themes |
+| `image` | Images and icons | Avatars, icons, graphics |
 
 ## 🔄 Component Lifecycle
 
 ### 1. Discovery Phase
 ```
-assets.meta → Component List → Validation → Trust Assessment
+assets.meta → Component List → URL Resolution → Security Assessment
 ```
 
 ### 2. Loading Phase
 ```
-Source Detection → Download → Parse JSON → Validate Schema
+Source Detection → Download/Read → Parse JSON → Validate Schema
 ```
 
 ### 3. Installation Phase
 ```
-Security Check → Backup → Execute Actions → Verify Results
-```
-
-### 4. Post-Installation
-```
-Update Metadata → Cache Component → Generate Summary
+Security Check → Execute Actions → Verify Results
 ```
 
 ## 🌐 Component Sources
@@ -85,23 +75,17 @@ Update Metadata → Cache Component → Generate Summary
 - **Location**: `/components/` directory
 - **Validation**: SHA256 checksums
 
-### Custom Repositories
-- **Source**: Any GitHub repository with compatible structure
-- **Trust Level**: ⚠️ Untrusted (requires user confirmation)
-- **Structure**: Must follow component schema
-- **Security**: Limited to safe operations
-
-### Local Components
-- **Source**: Local filesystem
-- **Trust Level**: ⚠️ Untrusted
-- **Location**: `./local-components/` directory
-- **Use Case**: Development and testing
-
 ### Direct URLs
-- **Source**: Raw HTTPS URLs
-- **Trust Level**: ⚠️ Untrusted
+- **Source**: HTTPS URLs to component JSON files
+- **Trust Level**: ⚠️ Untrusted (requires user confirmation)
 - **Validation**: JSON schema validation only
 - **Security**: Command filtering applied
+
+### Local Files
+- **Source**: Local filesystem paths
+- **Trust Level**: ⚠️ Untrusted
+- **Location**: Relative or absolute paths
+- **Use Case**: Development and testing
 
 ## 🔒 Security Model
 
@@ -109,14 +93,14 @@ Update Metadata → Cache Component → Generate Summary
 
 #### 🔒 Trusted Components
 - Verified against official checksums
-- Undergo security review
+- From Da4ndo/Hyde-Ext repository
 - Full access to defined operations
 - Automatic security updates
 
 #### ⚠️ Untrusted Components
 - User confirmation required
 - Limited command execution
-- Blocked dangerous operations
+- Dangerous operations blocked
 - Manual review recommended
 
 ### Security Mechanisms
@@ -133,47 +117,45 @@ const BLOCKED_PATTERNS: &[&str] = &[
 ```
 
 #### Domain Whitelisting
-```rust
-const WHITELISTED_DOMAINS: &[&str] = &[
-    "raw.githubusercontent.com",
-    "github.com"
-];
-```
+- Only `raw.githubusercontent.com` and `github.com` allowed
+- HTTPS-only downloads
+- Timeout protection
 
-#### Permission Validation
-- File system access restrictions
-- Network access limitations
-- User permission requirements
+#### File System Restrictions
+- User directories only (`~/.config/`, `~/.local/`, etc.)
+- No system directory access
+- Path validation
 
-## 🎯 Action Types
+## 🎯 Component Actions
 
-### Copy Actions
+### URL Downloads
 ```json
 {
-  "type": "copy",
-  "source": "assets/config.conf",
-  "destination": "~/.config/hypr/hyprland.conf",
-  "backup": true
+  "urls": [
+    "https://raw.githubusercontent.com/user/repo/main/config.conf"
+  ],
+  "target_path": "~/.config/app/config.conf"
 }
 ```
 
-### Command Actions
+### Command Execution
 ```json
 {
-  "type": "command",
-  "command": "pacman -S --needed git",
-  "working_directory": "/tmp",
-  "timeout": 300
+  "commands": [
+    "pacman -S --needed package-name",
+    "echo 'export PATH=\"$HOME/.tool/bin:$PATH\"' >> $TERMINAL_SOURCE"
+  ]
 }
 ```
 
-### Download Actions
+### Package Installation
 ```json
 {
-  "type": "download",
-  "url": "https://example.com/file.png",
-  "destination": "~/Pictures/wallpapers/",
-  "verify_checksum": "sha256:abc123..."
+  "packages": [
+    "git",
+    "curl",
+    "neovim"
+  ]
 }
 ```
 
@@ -190,113 +172,72 @@ const WHITELISTED_DOMAINS: &[&str] = &[
     "https://raw.githubusercontent.com/user/repo/main/component.json"
   ],
   "security": {
-    "allow_untrusted": false,
-    "validate_downloads": true,
-    "require_confirmation": false
+    "level": "normal",
+    "allow_untrusted": false
   }
 }
 ```
 
 ### Component Metadata
-- **Version tracking**: Semantic versioning
-- **Dependency resolution**: Automatic dependency installation
-- **Cache management**: Efficient component caching
-- **Update detection**: Version comparison and updates
+- **Trust Determination**: Based on source origin
+- **Security Validation**: Against blocked patterns
+- **Variable Expansion**: System variables in paths and commands
+- **Cache Management**: Downloaded components cached locally
 
-## 🔄 Dependency Resolution
+## 💾 Variable System
 
-### Dependency Types
-- **Package Dependencies**: System packages required
-- **Component Dependencies**: Other HyDE-Ext components
-- **Tool Dependencies**: Required CLI tools
+### Available Variables
+- `$HOME` - User home directory
+- `$USER` - Current username  
+- `$XDG_CONFIG_HOME` - Config directory
+- `$LOCAL_BIN` - Local bin directory
+- `$TERMINAL_SOURCE` - Shell config file
+- `$SHELL_TYPE` - Current shell
+- `$AUR_HELPER` - Detected AUR helper
+- `$PACKAGE_MANAGER` - System package manager
 
-### Resolution Strategy
-1. **Parse Dependencies**: Extract from component definition
-2. **Check Availability**: Verify packages/components exist
-3. **Install Order**: Resolve installation sequence
-4. **Circular Detection**: Prevent circular dependencies
+### Variable Expansion
+Variables are expanded at runtime based on system detection:
 
-### Example Dependency Chain
-```
-wallpapers → hyprland → wayland → graphics-drivers
-```
-
-## 💾 Caching System
-
-### Cache Locations
-- **Components**: `~/.cache/hyde-ext/components/`
-- **Metadata**: `~/.cache/hyde-ext/metadata/`
-- **Downloads**: `~/.cache/hyde-ext/downloads/`
-
-### Cache Strategy
-- **Time-based**: Cache expiration (24 hours default)
-- **Version-based**: Invalidate on version change
-- **Checksum-based**: Validate integrity
-
-### Cache Performance
-- **Parallel Downloads**: Multiple components simultaneously
-- **Compression**: Efficient storage format
-- **Cleanup**: Automatic cache management
-
-## 🛠️ Development Tools
-
-### Component Validation
-```bash
-# Validate component JSON
-hyde-ext validate component.json
-
-# Test component installation
-hyde-ext test-install component.json
+```rust
+// System detection
+let shell_type = detect_shell();
+let terminal_source = determine_shell_config(&shell_type);
+let aur_helper = detect_aur_helper(); // yay, paru, etc.
 ```
 
-### Local Development
-```bash
-# Use local components directory
-export HYDE_EXT_LOCAL_COMPONENTS="./my-components"
-hyde-ext install
-```
+## 🛠️ Security Features
 
-### Debugging
-```bash
-# Enable detailed logging
-hyde-ext install --debug
+### Command Validation
+- Blocked dangerous patterns (file deletion, network execution, etc.)
+- Whitelisted safe commands
+- Context-aware validation
 
-# Trace component loading
-export RUST_LOG=hyde_ext::components=trace
-```
+### Trust Verification
+- SHA256 checksum validation for official components
+- Source origin verification
+- User confirmation for untrusted sources
 
-## 🔧 Advanced Features
+### Sandboxing
+- Limited file system access
+- No system directory modification
+- User-space operations only
 
-### Custom Repositories
-- Private component repositories
-- Enterprise deployment
-- Custom security policies
+## 📈 Performance Features
 
-### Plugin System
-- Extensible action types
-- Custom validators
-- Third-party integrations
+### Caching
+- Downloaded components cached in `~/.cache/hyde-ext/`
+- Network requests optimized with timeouts
+- Parallel component loading
 
-### Automation Support
-- Batch installations
-- Configuration management
-- CI/CD integration
-
-## 📈 Performance Considerations
-
-### Optimization Strategies
-- **Parallel Processing**: Concurrent component loading
-- **Caching**: Aggressive caching strategy
-- **Network Efficiency**: HTTP/2, connection pooling
-- **Memory Management**: Streaming large files
-
-### Benchmarks
-- **Cold Start**: ~2-3 seconds for 10 components
-- **Cached Load**: ~500ms for 10 components
-- **Network Bound**: Depends on connection speed
-- **CPU Bound**: Minimal CPU usage
+### Optimization
+- HTTP/2 support for downloads
+- Connection reuse
+- Efficient JSON parsing
 
 ---
 
 **Next**: [Creating Components](Creating-Components) - Learn to build your own components  
-**Related**: [Security Guidelines](Security-Guidelines) - Security best practices 
+**Related**: [Available Components](Available-Components) - Official components catalog
+
+*Last Updated: 2025-06-20* 

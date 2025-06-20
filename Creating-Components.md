@@ -5,10 +5,9 @@ Learn how to create your own HyDE-Ext components to extend functionality and sha
 ## 🎯 What You'll Learn
 
 - Component structure and schema
-- Different action types and their usage
+- Different component types and their usage
 - Security considerations
 - Testing and validation
-- Publishing components
 
 ## 📋 Prerequisites
 
@@ -22,16 +21,16 @@ Learn how to create your own HyDE-Ext components to extend functionality and sha
 
 ```json
 {
-  "name": "my-component",
+  "id": "my-component",
+  "name": "My Component Name",
   "description": "A brief description of what this component does",
-  "version": "1.0.0",
-  "component_type": "Config",
-  "trusted": false,
+  "component_type": "config",
+  "enabled": true,
   "default": false,
-  "author": "Your Name <your.email@example.com>",
-  "homepage": "https://github.com/yourusername/your-repo",
-  "dependencies": [],
-  "actions": []
+  "target_path": "~/.config/my-app/config",
+  "create_dirs": true,
+  "executable": false,
+  "options": {}
 }
 ```
 
@@ -39,168 +38,147 @@ Learn how to create your own HyDE-Ext components to extend functionality and sha
 
 | Field | Type | Description | Example |
 |-------|------|-------------|---------|
-| `name` | String | Unique component identifier | `"my-awesome-theme"` |
+| `id` | String | Unique component identifier | `"my-awesome-theme"` |
+| `name` | String | Human-readable component name | `"My Awesome Theme"` |
 | `description` | String | Brief component description | `"Dark theme for HyDE"` |
-| `version` | String | Semantic version | `"1.0.0"` |
-| `component_type` | Enum | Component category | `"Config"` |
-| `actions` | Array | List of installation actions | `[...]` |
+| `component_type` | String | Component category | `"config"` |
+| `enabled` | Boolean | Whether component is enabled | `true` |
+| `default` | Boolean | Install by default | `false` |
 
 ### Optional Fields
 
-| Field | Type | Description | Default |
+| Field | Type | Description | Example |
 |-------|------|-------------|---------|
-| `trusted` | Boolean | Is this an official component | `false` |
-| `default` | Boolean | Install by default | `false` |
-| `author` | String | Component author | `""` |
-| `homepage` | String | Component homepage/repo | `""` |
-| `dependencies` | Array | Required dependencies | `[]` |
-| `tags` | Array | Component tags | `[]` |
-| `min_version` | String | Minimum HyDE-Ext version | `"1.0.0"` |
+| `urls` | Array | URLs to download files from | `["https://example.com/file.conf"]` |
+| `commands` | Array | Shell commands to execute | `["echo 'Hello World'"]` |
+| `packages` | Array | System packages to install | `["git", "curl"]` |
+| `target_path` | String | Where to install files | `"~/.config/app/"` |
+| `create_dirs` | Boolean | Create target directories | `true` |
+| `executable` | Boolean | Make files executable | `false` |
+| `options` | Object | Component-specific options | `{"key": "value"}` |
 
 ## 🎨 Component Types
 
-### Config Components ⚙️
+### Config Components
 For configuration files and settings:
 
 ```json
 {
-  "name": "hyprland-config",
-  "component_type": "Config",
+  "id": "hyprland-config",
+  "name": "Hyprland Configuration",
   "description": "Custom Hyprland configuration",
-  "actions": [
-    {
-      "type": "copy",
-      "source": "assets/hyprland.conf",
-      "destination": "~/.config/hypr/hyprland.conf",
-      "backup": true
-    }
-  ]
+  "component_type": "config",
+  "enabled": true,
+  "default": false,
+  "urls": [
+    "https://raw.githubusercontent.com/user/repo/main/hyprland.conf"
+  ],
+  "target_path": "$XDG_CONFIG_HOME/hypr/hyprland.conf",
+  "create_dirs": true
 }
 ```
 
-### Package Components 📦
+### Package Components
 For system packages and dependencies:
 
 ```json
 {
-  "name": "essential-packages",
-  "component_type": "Package",
+  "id": "essential-packages",
+  "name": "Essential Packages",
   "description": "Essential packages for HyDE",
-  "actions": [
-    {
-      "type": "command",
-      "command": "pacman -S --needed neovim git curl",
-      "description": "Install essential packages"
-    }
+  "component_type": "package",
+  "enabled": true,
+  "default": true,
+  "packages": [
+    "neovim",
+    "git", 
+    "curl"
   ]
 }
 ```
 
-### Script Components 📜
+### Script Components
 For automation and setup scripts:
 
 ```json
 {
-  "name": "setup-scripts",
-  "component_type": "Script",
+  "id": "setup-scripts",
+  "name": "Setup Scripts",
   "description": "Automated setup scripts",
-  "actions": [
-    {
-      "type": "copy",
-      "source": "scripts/setup.sh",
-      "destination": "~/.local/bin/setup",
-      "permissions": "755"
-    },
-    {
-      "type": "command",
-      "command": "~/.local/bin/setup",
-      "description": "Run setup script"
-    }
+  "component_type": "script",
+  "enabled": true,
+  "default": false,
+  "urls": [
+    "https://raw.githubusercontent.com/user/repo/main/setup.sh"
+  ],
+  "target_path": "$LOCAL_BIN/setup",
+  "executable": true,
+  "commands": [
+    "chmod +x $LOCAL_BIN/setup"
   ]
 }
 ```
 
-### Wallpaper Components 🎨
+### Tool Components
+For development tools and utilities:
+
+```json
+{
+  "id": "my-tool",
+  "name": "My Development Tool",
+  "description": "A useful development tool",
+  "component_type": "tool",
+  "enabled": true,
+  "default": false,
+  "commands": [
+    "curl -fsSL https://install.example.com | bash",
+    "echo 'export PATH=\"$HOME/.tool/bin:$PATH\"' >> $TERMINAL_SOURCE"
+  ]
+}
+```
+
+### Wallpaper Components
 For desktop wallpapers and themes:
 
 ```json
 {
-  "name": "anime-wallpapers",
-  "component_type": "Wallpaper",
+  "id": "anime-wallpapers",
+  "name": "Anime Wallpapers",
   "description": "Collection of anime wallpapers",
-  "actions": [
-    {
-      "type": "copy",
-      "source": "wallpapers/",
-      "destination": "~/Pictures/wallpapers/anime/",
-      "recursive": true
-    }
-  ]
+  "component_type": "wallpaper",
+  "enabled": true,
+  "default": false,
+  "urls": [
+    "https://example.com/wallpaper1.jpg",
+    "https://example.com/wallpaper2.png"
+  ],
+  "target_path": "~/.config/hyde/wallpapers/anime/",
+  "create_dirs": true,
+  "options": {
+    "ask_themes": true
+  }
 }
 ```
 
-## 🔧 Action Types
-
-### Copy Actions
-
-Copy files from the component to the system:
+### Image Components
+For images and icons:
 
 ```json
 {
-  "type": "copy",
-  "source": "assets/config.conf",
-  "destination": "~/.config/app/config.conf",
-  "backup": true,
-  "permissions": "644",
-  "recursive": false
+  "id": "custom-icons",
+  "name": "Custom Icons",
+  "description": "Custom icon collection",
+  "component_type": "image",
+  "enabled": true,
+  "default": false,
+  "urls": [
+    "https://example.com/icon1.png",
+    "https://example.com/icon2.svg"
+  ],
+  "target_path": "~/.local/share/icons/",
+  "create_dirs": true
 }
 ```
-
-**Options:**
-- `backup`: Create backup before overwriting (default: `true`)
-- `permissions`: Set file permissions (e.g., `"755"`, `"644"`)
-- `recursive`: Copy directories recursively (default: `false`)
-
-### Command Actions
-
-Execute shell commands:
-
-```json
-{
-  "type": "command",
-  "command": "pacman -S --needed package-name",
-  "description": "Install required package",
-  "working_directory": "/tmp",
-  "timeout": 300,
-  "ignore_errors": false
-}
-```
-
-**Options:**
-- `description`: Human-readable description
-- `working_directory`: Command execution directory
-- `timeout`: Command timeout in seconds (default: `300`)
-- `ignore_errors`: Continue on command failure (default: `false`)
-
-### Download Actions
-
-Download files from the internet:
-
-```json
-{
-  "type": "download",
-  "url": "https://example.com/file.zip",
-  "destination": "~/Downloads/",
-  "verify_checksum": "sha256:abc123...",
-  "extract": true,
-  "extract_to": "~/extracted/"
-}
-```
-
-**Options:**
-- `verify_checksum`: Verify file integrity
-- `extract`: Extract archives (default: `false`)
-- `extract_to`: Extraction destination
 
 ## 🔒 Security Guidelines
 
@@ -219,6 +197,7 @@ chmod 777
 pacman -S package
 cp file destination
 mkdir -p directory
+echo "text" >> file
 ```
 
 ### File System Access
@@ -233,31 +212,28 @@ mkdir -p directory
 - `/etc/` - System configuration
 - `/usr/` - System files
 - `/root/` - Root directory
-- `/home/other-user/` - Other users
 
 ### Best Practices
 
 1. **Minimize Permissions**: Request only necessary permissions
 2. **Validate Inputs**: Check file paths and URLs
-3. **Use Relative Paths**: Avoid absolute system paths
-4. **Backup First**: Always backup before modifying files
+3. **Use Variables**: Use system variables like `$HOME`, `$XDG_CONFIG_HOME`
+4. **Safe Commands**: Avoid dangerous operations
 5. **Error Handling**: Handle failures gracefully
 
 ## 🧪 Testing Components
 
 ### Local Testing
 
-Create a test environment:
+Create a test directory and reference it:
 
 ```bash
-# Create local components directory
-mkdir -p local-components
+# Create test component
+mkdir test-components
+cp my-component.json test-components/
 
-# Place your component
-cp my-component.json local-components/
-
-# Test installation
-hyde-ext install
+# Test by adding to assets.meta:
+# "./test-components/my-component.json"
 ```
 
 ### Validation
@@ -268,18 +244,8 @@ Validate your component JSON:
 # Check JSON syntax
 cat my-component.json | jq .
 
-# Validate with schema (if available)
-hyde-ext validate my-component.json
-```
-
-### Test Installation
-
-```bash
-# Test with debug output
+# Test installation
 hyde-ext install --debug
-
-# Test with force overwrite
-hyde-ext install --force
 ```
 
 ## 📦 Component Examples
@@ -288,25 +254,17 @@ hyde-ext install --force
 
 ```json
 {
-  "name": "minimal-waybar",
+  "id": "minimal-waybar",
+  "name": "Minimal Waybar Config",
   "description": "Minimal waybar configuration",
-  "version": "1.0.0",
-  "component_type": "Config",
-  "author": "John Doe <john@example.com>",
-  "actions": [
-    {
-      "type": "copy",
-      "source": "waybar/config",
-      "destination": "~/.config/waybar/config",
-      "backup": true
-    },
-    {
-      "type": "copy",
-      "source": "waybar/style.css",
-      "destination": "~/.config/waybar/style.css",
-      "backup": true
-    }
-  ]
+  "component_type": "config",
+  "enabled": true,
+  "default": false,
+  "urls": [
+    "https://raw.githubusercontent.com/user/repo/main/waybar-config"
+  ],
+  "target_path": "~/.config/waybar/config",
+  "create_dirs": true
 }
 ```
 
@@ -314,224 +272,113 @@ hyde-ext install --force
 
 ```json
 {
-  "name": "development-tools",
+  "id": "development-tools",
+  "name": "Development Tools",
   "description": "Essential development tools",
-  "version": "1.0.0",
-  "component_type": "Package",
-  "dependencies": ["base-devel"],
-  "actions": [
-    {
-      "type": "command",
-      "command": "pacman -S --needed git vim code",
-      "description": "Install development tools"
-    },
-    {
-      "type": "command",
-      "command": "yay -S --needed visual-studio-code-bin",
-      "description": "Install VS Code from AUR",
-      "ignore_errors": true
-    }
+  "component_type": "package",
+  "enabled": true,
+  "default": false,
+  "packages": [
+    "git",
+    "vim",
+    "code"
   ]
 }
 ```
 
-### Complex Multi-Action Component
+### Multi-Action Component
 
 ```json
 {
-  "name": "complete-setup",
+  "id": "complete-setup",
+  "name": "Complete Setup",
   "description": "Complete HyDE setup with theme",
-  "version": "2.0.0",
-  "component_type": "Config",
-  "dependencies": ["hyprland", "waybar"],
-  "actions": [
-    {
-      "type": "download",
-      "url": "https://github.com/user/repo/archive/main.zip",
-      "destination": "/tmp/theme.zip",
-      "extract": true,
-      "extract_to": "/tmp/theme/"
-    },
-    {
-      "type": "copy",
-      "source": "/tmp/theme/configs/",
-      "destination": "~/.config/",
-      "recursive": true,
-      "backup": true
-    },
-    {
-      "type": "copy",
-      "source": "/tmp/theme/wallpapers/",
-      "destination": "~/Pictures/wallpapers/",
-      "recursive": true
-    },
-    {
-      "type": "command",
-      "command": "hyprctl reload",
-      "description": "Reload Hyprland configuration",
-      "ignore_errors": true
-    }
-  ]
+  "component_type": "config",
+  "enabled": true,
+  "default": false,
+  "urls": [
+    "https://github.com/user/repo/archive/main.zip"
+  ],
+  "target_path": "/tmp/theme.zip",
+  "commands": [
+    "cd /tmp && unzip theme.zip",
+    "cp -r theme-main/configs/* ~/.config/",
+    "hyprctl reload"
+  ],
+  "options": {
+    "post_install_message": "Theme installed successfully!"
+  }
 }
-```
-
-## 📂 Directory Structure
-
-For complex components with assets:
-
-```
-my-component/
-├── component.json          # Component definition
-├── assets/                 # Static files
-│   ├── configs/
-│   │   ├── hyprland.conf
-│   │   └── waybar/
-│   │       ├── config
-│   │       └── style.css
-│   ├── scripts/
-│   │   └── setup.sh
-│   └── wallpapers/
-│       ├── bg1.jpg
-│       └── bg2.png
-├── README.md              # Component documentation
-└── LICENSE                # Component license
 ```
 
 ## 🌐 Publishing Components
 
-### GitHub Repository
+### Direct URL Reference
 
-1. **Create Repository**:
-   ```bash
-   git init my-hyde-components
-   cd my-hyde-components
-   ```
-
-2. **Add Component**:
-   ```bash
-   mkdir components
-   cp my-component.json components/
-   git add .
-   git commit -m "feat: add my-component"
-   ```
-
-3. **Push to GitHub**:
-   ```bash
-   git remote add origin https://github.com/username/my-hyde-components
-   git push -u origin main
-   ```
-
-### Component URL
-
-Reference your component in `assets.meta`:
+Add your component URL to `assets.meta`:
 
 ```json
 {
   "components": [
-    "https://raw.githubusercontent.com/username/my-hyde-components/main/components/my-component.json"
+    "configs",
+    "packages",
+    "https://raw.githubusercontent.com/username/repo/main/my-component.json"
   ]
 }
 ```
 
-### Best Practices for Publishing
+### Local Directory
 
-1. **Documentation**: Include comprehensive README
-2. **Versioning**: Use semantic versioning
-3. **Testing**: Test on clean systems
-4. **License**: Include appropriate license
-5. **Screenshots**: Add visual examples
-
-## 🔄 Dependency Management
-
-### Declaring Dependencies
+For development, use relative paths:
 
 ```json
 {
-  "dependencies": [
-    "base-component",
-    "https://example.com/dependency.json"
+  "components": [
+    "configs",
+    "./my-components/custom-component.json"
   ]
 }
 ```
 
-### Dependency Types
+## 🔄 Variable System
 
-- **Component Dependencies**: Other HyDE-Ext components
-- **Package Dependencies**: System packages
-- **Tool Dependencies**: Required CLI tools
+Components support dynamic variables:
 
-### Circular Dependencies
+### Available Variables
+- `$HOME` - User home directory
+- `$USER` - Current username
+- `$XDG_CONFIG_HOME` - Config directory
+- `$LOCAL_BIN` - Local bin directory
+- `$TERMINAL_SOURCE` - Shell config file
+- `$SHELL_TYPE` - Current shell
+- `$AUR_HELPER` - Detected AUR helper
+- `$PACKAGE_MANAGER` - System package manager
 
-Avoid circular dependencies:
-
-```
-❌ A depends on B, B depends on A
-✅ A depends on B, B depends on C
-```
-
-## 📊 Version Management
-
-### Semantic Versioning
-
-Use [SemVer](https://semver.org/) format: `MAJOR.MINOR.PATCH`
-
-- **MAJOR**: Breaking changes
-- **MINOR**: New features (backward compatible)
-- **PATCH**: Bug fixes (backward compatible)
-
-### Version Constraints
-
+### Usage Example
 ```json
 {
-  "min_version": "1.0.0",
-  "max_version": "2.0.0"
-}
-```
-
-## 🛠️ Advanced Features
-
-### Conditional Actions
-
-```json
-{
-  "type": "command",
-  "command": "pacman -S package",
-  "condition": {
-    "os": "arch",
-    "environment": "hyprland"
-  }
-}
-```
-
-### Template Variables
-
-```json
-{
-  "type": "copy",
-  "source": "config.template",
-  "destination": "~/.config/app/config",
-  "variables": {
-    "username": "{{USER}}",
-    "home": "{{HOME}}"
-  }
+  "target_path": "$XDG_CONFIG_HOME/myapp/config",
+  "commands": [
+    "echo 'export PATH=\"$HOME/.myapp/bin:$PATH\"' >> $TERMINAL_SOURCE"
+  ]
 }
 ```
 
 ## 📋 Component Checklist
 
-Before publishing your component:
+Before using your component:
 
 - [ ] JSON syntax is valid
 - [ ] All required fields are present
-- [ ] Version follows semantic versioning
+- [ ] Component type is correct
 - [ ] No dangerous commands are used
-- [ ] File paths are safe and appropriate
+- [ ] File paths use appropriate variables
 - [ ] Component has been tested locally
-- [ ] Documentation is included
-- [ ] License is specified
-- [ ] Dependencies are correctly declared
+- [ ] URLs are accessible and safe
 
 ---
 
-**Next**: [Security Guidelines](Security-Guidelines) - Learn security best practices  
-**Previous**: [Component System Overview](Component-System-Overview) - Understanding the architecture 
+**Next**: [Component System Overview](Component-System-Overview) - Understanding the architecture  
+**Previous**: [Available Components](Available-Components) - Official components catalog
+
+*Last Updated: 2025-06-20* 

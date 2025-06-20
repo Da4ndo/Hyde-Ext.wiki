@@ -179,9 +179,9 @@ HyDE-Ext prioritizes security:
 Now that you're set up:
 
 1. **Explore Components**: Check out [Available Components](Available-Components)
-2. **Learn Backup/Restore**: Read [Backup & Restore](Backup-and-Restore)
-3. **Customize Settings**: See [Configuration Options](Configuration-Options)
-4. **Get Support**: Visit [FAQ & Troubleshooting](FAQ-and-Troubleshooting)
+2. **Get Support**: Visit [FAQ & Troubleshooting](FAQ-and-Troubleshooting)
+3. **Learn Component Development**: See [Creating Components](Creating-Components)
+4. **Understand Architecture**: Read [Component System Overview](Component-System-Overview)
 
 ## 💡 Pro Tips
 
@@ -215,5 +215,7 @@ If you encounter issues:
 
 ---
 
-**Next**: [Installation Guide](Installation-Guide) for detailed installation options
-**Previous**: [Home](Home) 
+**Next**: [Available Components](Available-Components) - Explore available components
+**Previous**: [Home](Home) - Return to home page
+
+*Last Updated: 2025-06-20* 
